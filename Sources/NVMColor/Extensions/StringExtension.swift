@@ -48,6 +48,12 @@ extension String {
 
 extension String {
     
+    /// The number at the start of the string, read as hexadecimal.
+    internal var scannedHexNumber: UInt64? {
+        var hexNumber: UInt64 = 0
+        return Scanner(string: self).scanHexInt64(&hexNumber) ? hexNumber : nil
+    }
+    
     internal func isAlphanumeric() -> Bool {
         return ((!self.isEmpty) && (self.range(of: "[^a-zA-Z0-9]", options: .regularExpression) == nil))
     }

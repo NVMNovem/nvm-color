@@ -1,6 +1,6 @@
 ![NVMColor_header](https://user-images.githubusercontent.com/44820440/188274308-161fbba7-6b3a-418c-9890-7e370d679336.png)
 
-<h3 align="center">iOS · macOS · watchOS · tvOS</h3>
+<h3 align="center">iOS · macOS · watchOS · tvOS · Linux · Android</h3>
 
 ---
 
@@ -8,6 +8,8 @@ A pure Swift library that allows you to easily convert SwiftUI Colors to Hex Str
 
 This library extends the **Color**, **UIColor** and **NSColor** types.
 Depending on the target version, you have the same functions as SwifUI's **Color**.
+
+On platforms without SwiftUI, like Linux and Android, you can use [**RGBAColor**](#linux-and-android).
 
 This project is created and maintained by Novem.
 
@@ -20,6 +22,7 @@ This project is created and maintained by Novem.
   - [Color to Hex string](#color-to-hex-string)
   - [Compare 2 Colors](#compare-2-colors)
   - [Themed Color](#themed-color)
+  - [Linux and Android](#linux-and-android)
 
 ## Installation
 
@@ -106,3 +109,22 @@ struct MyView: View {
     }
 }
 ```
+
+### Linux and Android
+
+`RGBAColor` doesn't depend on any UI framework and is available on every platform, including Apple's.
+```swift
+let color = RGBAColor(hex: "159F84")!
+
+color.hex                                      // "159F84"
+color.hex(includeAlpha: true)                  // "159F84FF"
+color.isEqual(to: .black, tolerance: 0.1)      // false
+RGBAColor(hex: "2E3240")!.themedColor(.dark)   // white
+```
+
+Where SwiftUI is available, you can convert it to a `Color`.
+```swift
+let swiftUIColor = Color(rgba: color)
+```
+
+The `Color`, `UIColor`, `NSColor` and `ColorPicker` extensions and `NVMColor.getImageColors` are only available on Apple platforms.

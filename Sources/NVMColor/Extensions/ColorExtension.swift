@@ -5,6 +5,7 @@
 //  Created by Damian Van de Kauter on 13/11/2021.
 //
 
+#if canImport(SwiftUI)
 import SwiftUI
 
 extension Color {
@@ -15,43 +16,8 @@ extension Color {
      - warning: Converting a **hex** to a `Color` can cause a slight accuracy loss.
      */
     public init?(hex: String?) {
-        guard let hexString = hex else { return nil }
-        
-        let r, g, b, a: CGFloat
-        let cleanedHex = hexString.cleanedHex
-        
-        if cleanedHex.count == 8 {
-            let scanner = Scanner(string: cleanedHex)
-            var hexNumber: UInt64 = 0
-
-            if scanner.scanHexInt64(&hexNumber) {
-                r = CGFloat((hexNumber & 0xff000000) >> 24) / 255
-                g = CGFloat((hexNumber & 0x00ff0000) >> 16) / 255
-                b = CGFloat((hexNumber & 0x0000ff00) >> 8) / 255
-                a = CGFloat((hexNumber & 0x000000ff) >> 0) / 255
-                
-                self.init(.sRGB, red: Double(r), green: Double(g), blue:  Double(b), opacity: Double(a))
-                return
-            } else {
-                return nil
-            }
-        } else if cleanedHex.count == 6 {
-            let scanner = Scanner(string: cleanedHex)
-            var hexNumber: UInt64 = 0
-
-            if scanner.scanHexInt64(&hexNumber) {
-                r = CGFloat((hexNumber & 0xff0000) >> 16) / 255
-                g = CGFloat((hexNumber & 0x00ff00) >> 8) / 255
-                b = CGFloat((hexNumber & 0x0000ff) >> 0) / 255
-                
-                self.init(.sRGB, red: Double(r), green: Double(g), blue:  Double(b))
-                return
-            } else {
-                return nil
-            }
-        } else {
-            return nil
-        }
+        guard let rgba = RGBAColor(hex: hex) else { return nil }
+        self.init(rgba: rgba)
     }
     
     /**
@@ -74,37 +40,12 @@ extension Color {
                 return (!colorElement.isEmpty) && (String(colorElement).replacingOccurrences(of: ".", with: "").rangeOfCharacter(from: CharacterSet.decimalDigits.inverted) == nil)
             }
             
-            if (colorArray.count == 3) { //count == 3 no alpha set
-                var r: Float = Float(colorArray[0]) ?? 1
-                var g: Float = Float(colorArray[1]) ?? 1
-                var b: Float = Float(colorArray[2]) ?? 1
-                
-                if (r < 0.0) {r = 0.0}
-                if (g < 0.0) {g = 0.0}
-                if (b < 0.0) {b = 0.0}
-                
-                if (r > 1.0) {r = 1.0}
-                if (g > 1.0) {g = 1.0}
-                if (b > 1.0) {b = 1.0}
-                
-                return String(format: "%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255)).cleanedHex
-            } else if (colorArray.count == 4) { //count == 4 alpha is set
-                var r: Float = Float(colorArray[0]) ?? 1
-                var g: Float = Float(colorArray[1]) ?? 1
-                var b: Float = Float(colorArray[2]) ?? 1
-                var a: Float = Float(colorArray[3]) ?? 1
-                
-                if (r < 0.0) {r = 0.0}
-                if (g < 0.0) {g = 0.0}
-                if (b < 0.0) {b = 0.0}
-                if (a < 0.0) {a = 0.0}
-                
-                if (r > 1.0) {r = 1.0}
-                if (g > 1.0) {g = 1.0}
-                if (b > 1.0) {b = 1.0}
-                if (a > 1.0) {a = 1.0}
-                
-                return String(format: "%02lX%02lX%02lX%02lX", lroundf(r * 255), lroundf(g * 255), lroundf(b * 255), lroundf(a * 255)).cleanedHex
+            let components = colorArray.map { Double($0) ?? 1 }
+            
+            if (components.count == 3) { //count == 3 no alpha set
+                return RGBAColor(red: components[0], green: components[1], blue: components[2]).hex(includeAlpha: false)
+            } else if (components.count == 4) { //count == 4 alpha is set
+                return RGBAColor(red: components[0], green: components[1], blue: components[2], alpha: components[3]).hex(includeAlpha: true)
             } else {
                 return nil
             }
@@ -122,52 +63,8 @@ extension Color {
     @available(iOS 14.0, *)
     @available(watchOS 7.0, *)
     public func isEqual(to color: Color, tolerance: CGFloat = 0.3, checkAlpha: Bool = false) -> Bool {
-        #if os(macOS)
-        if let newSelfColor = NSColor(self).usingColorSpace(.deviceRGB) {
-            if let newColor = NSColor(color).usingColorSpace(.deviceRGB) {
-                var r1 : CGFloat = 0
-                var g1 : CGFloat = 0
-                var b1 : CGFloat = 0
-                var a1 : CGFloat = 0
-                var r2 : CGFloat = 0
-                var g2 : CGFloat = 0
-                var b2 : CGFloat = 0
-                var a2 : CGFloat = 0
-
-                
-                newSelfColor.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
-                newColor.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
-
-                if checkAlpha {
-                    return abs(r1 - r2) <= tolerance && abs(g1 - g2) <= tolerance && abs(b1 - b2) <= tolerance && abs(a1 - a2) <= tolerance
-                } else {
-                    return abs(r1 - r2) <= tolerance && abs(g1 - g2) <= tolerance && abs(b1 - b2) <= tolerance
-                }
-            } else {
-                return false
-            }
-        } else {
-            return false
-        }
-        #else
-        var r1 : CGFloat = 0
-        var g1 : CGFloat = 0
-        var b1 : CGFloat = 0
-        var a1 : CGFloat = 0
-        var r2 : CGFloat = 0
-        var g2 : CGFloat = 0
-        var b2 : CGFloat = 0
-        var a2 : CGFloat = 0
-
-        UIColor(self).getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
-        UIColor(color).getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
-
-        if checkAlpha {
-            return abs(r1 - r2) <= tolerance && abs(g1 - g2) <= tolerance && abs(b1 - b2) <= tolerance && abs(a1 - a2) <= tolerance
-        } else {
-            return abs(r1 - r2) <= tolerance && abs(g1 - g2) <= tolerance && abs(b1 - b2) <= tolerance
-        }
-        #endif
+        guard let rgba1 = RGBAColor(self), let rgba2 = RGBAColor(color) else { return false }
+        return rgba1.isEqual(to: rgba2, tolerance: Double(tolerance), checkAlpha: checkAlpha)
     }
     
     /**
@@ -235,3 +132,4 @@ extension Color {
         return self.isEqual(to: (colorScheme == .dark) ? .black : .white, tolerance: tolerance, checkAlpha: false)
     }
 }
+#endif

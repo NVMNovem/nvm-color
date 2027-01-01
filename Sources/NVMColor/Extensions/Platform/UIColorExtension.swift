@@ -41,23 +41,8 @@ extension UIColor {
      */
     @available(iOS 14.0, *)
     public func isEqual(to color: UIColor, tolerance: CGFloat = 0.3) -> Bool {
-        var r1 : CGFloat = 0
-        var g1 : CGFloat = 0
-        var b1 : CGFloat = 0
-        var a1 : CGFloat = 0
-        var r2 : CGFloat = 0
-        var g2 : CGFloat = 0
-        var b2 : CGFloat = 0
-        var a2 : CGFloat = 0
-
-        self.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
-        color.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
-
-        return
-            abs(r1 - r2) <= tolerance &&
-            abs(g1 - g2) <= tolerance &&
-            abs(b1 - b2) <= tolerance &&
-            abs(a1 - a2) <= tolerance
+        guard let rgba1 = RGBAColor(self), let rgba2 = RGBAColor(color) else { return false }
+        return rgba1.isEqual(to: rgba2, tolerance: Double(tolerance), checkAlpha: true)
     }
 }
 #endif

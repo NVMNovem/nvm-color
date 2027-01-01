@@ -1,3 +1,4 @@
+#if canImport(SwiftUI)
 import SwiftUI
 
 public struct NVMColor {
@@ -426,4 +427,4 @@ fileprivate struct NVMImageColorsCounter {
         self.count = count
     }
 }
-
+#endif

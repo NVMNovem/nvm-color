@@ -5,10 +5,9 @@
 //  Created by Damian Van de Kauter on 13/11/2021.
 //
 
+#if canImport(SwiftUI) && !os(watchOS)
 import SwiftUI
 
-#if os(watchOS)
-#else
 @available(iOS 14.0, macOS 11.0, *)
 @available(tvOS, unavailable)
 extension ColorPicker {

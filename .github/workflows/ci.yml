@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: swift:6.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  apple:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [iOS, tvOS, watchOS]
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild build -scheme NVMColor -destination "generic/platform=${{ matrix.platform }}" CODE_SIGNING_ALLOWED=NO
+
+  # Cross-compiles the library and its tests; running them would need an emulator.
+  android:
+    runs-on: ubuntu-24.04
+    env:
+      # The toolchain and the Android SDK must be the exact same version.
+      SWIFT_VERSION: 6.3.3
+      ANDROID_SDK_CHECKSUM: d160cc3206dd1886dae3fef2337af5e25ec034692cd0ec225721c56cc69da7f5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Swift and the Swift SDK for Android
+        run: |
+          release="https://download.swift.org/swift-$SWIFT_VERSION-release"
+          name="swift-$SWIFT_VERSION-RELEASE"
+          mkdir "$RUNNER_TEMP/swift"
+          curl -fsSL "$release/ubuntu2404/$name/$name-ubuntu24.04.tar.gz" | tar xz -C "$RUNNER_TEMP/swift" --strip-components=1
+          export PATH="$RUNNER_TEMP/swift/usr/bin:$PATH"
+          echo "$RUNNER_TEMP/swift/usr/bin" >> "$GITHUB_PATH"
+          swift sdk install "$release/android-sdk/$name/${name}_android.artifactbundle.tar.gz" --checksum "$ANDROID_SDK_CHECKSUM"
+          setup=$(find "$HOME/.swiftpm" "$HOME/.config/swiftpm" -name setup-android-sdk.sh 2>/dev/null | head -n 1 || true)
+          ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" bash "$setup"
+      - run: swift build --build-tests --swift-sdk aarch64-unknown-linux-android28
+      - run: swift build --build-tests --swift-sdk x86_64-unknown-linux-android28

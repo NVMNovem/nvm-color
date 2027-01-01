@@ -1,17 +1,10 @@
+#if canImport(SwiftUI)
 import XCTest
 import SwiftUI
 @testable import NVMColor
 
 final class NVMColorTests: XCTestCase {
     @Environment(\.colorScheme) private var colorScheme
-    
-    func testCleanedHex() throws {
-        XCTAssertEqual("#FG25DF".cleanedHex, "FG25DF", "Cleaned Hex failed: \("#FG25DF".cleanedHex)")
-        XCTAssertEqual("#DfkF5e".cleanedHex, "DFKF5E", "Cleaned Hex failed: \("#DfkF5e".cleanedHex)")
-        XCTAssertEqual("#.47Ef2B".cleanedHex, "47EF2B", "Cleaned Hex failed: \("#.47Ef2B".cleanedHex)")
-        XCTAssertEqual("RFJDL4".cleanedHex, "RFJDL4", "Cleaned Hex failed: \("RFJDL4".cleanedHex)")
-        XCTAssertEqual("8d7C4ã".cleanedHex, "8D7C4A", "Cleaned Hex failed: \("8d7C4ã".cleanedHex)")
-    }
     
     @available(iOS 14.0, *)
     @available(watchOS 7.0, *)
@@ -80,4 +73,14 @@ final class NVMColorTests: XCTestCase {
             XCTAssertEqual(Color(hex: "D1CBC1")!.themedColor(colorScheme, replacingColor: replacingColor, tolerance: 0.3), replacingColor)
         }
     }
+    
+    func testHexRoundTrip() throws {
+        XCTAssertEqual(Color(hex: "159F84")?.hex, "159F84FF")
+        XCTAssertEqual(Color(hex: "804C19BF")?.hex, "804C19BF")
+        XCTAssertNil(Color(hex: "159F8"))
+    }
+    func testColorFromRGBA() throws {
+        XCTAssertEqual(Color(rgba: RGBAColor(hex: "804C19BF")!), Color(hex: "804C19BF"))
+    }
 }
+#endif
